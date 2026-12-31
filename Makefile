@@ -24,6 +24,8 @@ endif
 
 TARGET_HEADER := src/targets/$(TARGET)/target.h
 TARGET_INCLUDE := targets/$(TARGET)/target.h
+TARGET_INCLUDE_FIRST :=
+ROOT_HELPER_SRC ?= src/su_daemon.c
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Darwin)
 TARGET_CC := $(ANDROID_NDK_HOME)/toolchains/llvm/prebuilt/darwin-x86_64/bin/aarch64-linux-android$(API)-clang
@@ -76,7 +78,8 @@ APP_PUBLISH_RECIPES := \
   psq-S9370ZCS9CZG1=all \
   q7q-F966BXXSBBZG3=all \
   q7q-F966USQSBBZG3=all \
-  q7q-F966USQU9BZDN=all
+  q7q-F966USQU9BZDN=all \
+  r9q-G990BXXSHIYK2=all
 
 APP_PUBLISH_RECIPE := $(or \
   $(patsubst $(TARGET)=%,%,$(filter $(TARGET)=%,$(APP_PUBLISH_RECIPES))),release)
@@ -155,10 +158,33 @@ $(UHEXEC_BLOB): $(UHEXEC_BIN) | $(OUTDIR)
 	printf '.section .rodata\n.global cve98260_uhexec_start\ncve98260_uhexec_start:\n.incbin "%s"\n.global cve98260_uhexec_end\ncve98260_uhexec_end:\n' "$<" > $@
 endif
 
+ifeq ($(TARGET),r9q-G990BXXSHIYK2)
+# HIYK2 is a 5.4 kernel: its configfs read/write callbacks and pipe/controlled
+# reclaim path differ from the newer shared sources, so this target carries the
+# verified 5.4 exploit sources alongside its target header.
+TARGET_INCLUDE_FIRST := -Isrc/targets/$(TARGET)
+TARGET_CFLAGS += -Isrc/targets/$(TARGET)
+APP_PRELOAD_SRCS := \
+  src/targets/$(TARGET)/main.c \
+  src/targets/$(TARGET)/util.c \
+  src/targets/$(TARGET)/slide.c \
+  src/targets/$(TARGET)/fops.c \
+  src/targets/$(TARGET)/pipe.c \
+  src/targets/$(TARGET)/root.c \
+  src/targets/$(TARGET)/preload.c \
+  src/targets/$(TARGET)/overlay_asm.S
+PRELOAD_SRCS := $(APP_PRELOAD_SRCS)
+ROOT_HELPER_SRC := src/targets/$(TARGET)/su_daemon.c
+APP_RELEASE_OPT := -O2
+APP_RELEASE_LINK_FLAGS := -Wl,--gc-sections -Wl,--icf=all -s
+endif
+
+TARGET_DEPS := $(wildcard src/targets/$(TARGET)/*.h src/targets/$(TARGET)/kernelsnitch/*.h)
+
 COMMON_CFLAGS := \
   -O2 -g0 -Wall -Wextra \
   -Wno-unused-parameter -Wno-sign-compare \
-  -Isrc -DTARGET_HEADER='"$(TARGET_INCLUDE)"' \
+  $(TARGET_INCLUDE_FIRST) -Isrc -DTARGET_HEADER='"$(TARGET_INCLUDE)"' \
   $(TARGET_CFLAGS)
 
 .DEFAULT_GOAL := all
@@ -174,18 +200,18 @@ stable: $(APP_STABLE)
 $(OUTDIR):
 	mkdir -p $@
 
-$(PRELOAD): $(PRELOAD_SRCS) $(TARGET_HEADER) src/offset.h src/common.h src/kernelsnitch/*.h | $(OUTDIR)
+$(PRELOAD): $(PRELOAD_SRCS) $(TARGET_HEADER) $(TARGET_DEPS) src/offset.h src/common.h src/kernelsnitch/*.h | $(OUTDIR)
 	$(TARGET_CC) -fPIC $(COMMON_CFLAGS) $(PRELOAD_SRCS) \
 	  -shared -pthread -o $@
 
-$(ROOT_HELPER): src/su_daemon.c | $(OUTDIR)
-	$(TARGET_CC) -fPIE -pie -O2 -g0 -Wall -Wextra $< -ldl -o $@
+$(ROOT_HELPER): $(ROOT_HELPER_SRC) $(TARGET_DEPS) | $(OUTDIR)
+	$(TARGET_CC) -fPIE -pie -O2 -g0 -Wall -Wextra $(TARGET_INCLUDE_FIRST) -Isrc -DTARGET_HEADER='"$(TARGET_INCLUDE)"' $(TARGET_CFLAGS) $(ROOT_HELPER_SRC) -ldl -o $@
 
-$(APP_PRELOAD): $(APP_PRELOAD_SRCS) $(TARGET_HEADER) src/offset.h src/common.h src/kernelsnitch/*.h | $(OUTDIR)
+$(APP_PRELOAD): $(APP_PRELOAD_SRCS) $(TARGET_HEADER) $(TARGET_DEPS) src/offset.h src/common.h src/kernelsnitch/*.h | $(OUTDIR)
 	$(TARGET_CC) -DAPP_PAYLOAD=1 $(APP_TARGET_CFLAGS) -fPIC $(COMMON_CFLAGS) $(APP_PRELOAD_SRCS) \
 	  -shared -pthread -o $@
 
-$(APP_RELEASE): $(APP_PRELOAD_SRCS) $(TARGET_HEADER) src/offset.h src/common.h src/kernelsnitch/*.h | $(OUTDIR)
+$(APP_RELEASE): $(APP_PRELOAD_SRCS) $(TARGET_HEADER) $(TARGET_DEPS) src/offset.h src/common.h src/kernelsnitch/*.h | $(OUTDIR)
 	$(TARGET_CC) -DAPP_PAYLOAD=1 $(APP_TARGET_CFLAGS) -fPIC $(APP_RELEASE_OPT) -g0 \
 	  -fno-unwind-tables -fno-asynchronous-unwind-tables \
 	  -ffunction-sections -fdata-sections \
@@ -197,7 +223,7 @@ $(APP_RELEASE): $(APP_PRELOAD_SRCS) $(TARGET_HEADER) src/offset.h src/common.h s
 	@test $$(stat -c %s $@) -le $(APP_RELEASE_SIZE)
 	truncate -s $(APP_RELEASE_SIZE) $@
 
-$(APP_STABLE): $(APP_PRELOAD_SRCS) $(TARGET_HEADER) src/offset.h src/common.h src/kernelsnitch/*.h | $(OUTDIR)
+$(APP_STABLE): $(APP_PRELOAD_SRCS) $(TARGET_HEADER) $(TARGET_DEPS) src/offset.h src/common.h src/kernelsnitch/*.h | $(OUTDIR)
 	$(TARGET_CC) -DAPP_PAYLOAD=1 -DAPP_S928_STABLE_RACE=1 \
 	  -fPIC -Oz -g0 -fvisibility=hidden -fno-semantic-interposition \
 	  -fstack-protector-strong \
