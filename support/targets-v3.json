@@ -1331,10 +1331,10 @@
         "sha256": "1dae419c7c9e939e2c2e8a1ff1b7439dc59bd7f8a9f7ee558f02d90ef291a54b"
       },
       "kernelsu": {
-        "url": "https://raw.githubusercontent.com/veronoicc/Root-My-Galaxy-Payloads/hiyk2-g990b/kernelsu/ksud-generic-kdp",
-        "size": 4474008,
-        "sha256": "2aa4f6af8f74cbc11505fa100039eb7a4d49455f27359dffef25feff5b1c5610",
-        "version": "3.3.2"
+        "url": "https://raw.githubusercontent.com/veronoicc/Root-My-Galaxy-Payloads/hiyk2-g990b/kernelsu/r9q-G990BXXSHIYK2-kko.ko",
+        "size": 562904,
+        "sha256": "174a705bbb0ec617460bd062474830c2e75d7a9d0d15c0432f4565e9bed8a95b",
+        "version": "3.2.5"
       }
     }
   ]
