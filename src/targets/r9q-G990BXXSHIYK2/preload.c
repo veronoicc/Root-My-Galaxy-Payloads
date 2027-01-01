@@ -124,6 +124,11 @@ __attribute__((constructor)) static void load(void) {
       "PSELECT_DELAY_USEC", DEFAULT_PSELECT_DELAY_USEC, 0, 1000000);
   int attempt_timeout_sec = env_int(
       "EXPLOIT_ATTEMPT_TIMEOUT_SEC", DEFAULT_ATTEMPT_TIMEOUT_SEC, 5, 900);
+#if defined(EXPLOIT_ATTEMPT_TIMEOUT_MIN) && EXPLOIT_ATTEMPT_TIMEOUT_MIN
+  if (attempt_timeout_sec < EXPLOIT_ATTEMPT_TIMEOUT_MIN) {
+    attempt_timeout_sec = EXPLOIT_ATTEMPT_TIMEOUT_MIN;
+  }
+#endif
   int p0_attempt_timeout_sec = env_int(
       "P0_ATTEMPT_TIMEOUT_SEC", DEFAULT_P0_ATTEMPT_TIMEOUT_SEC, 5,
       attempt_timeout_sec);
