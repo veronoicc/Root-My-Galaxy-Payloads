@@ -1332,8 +1332,8 @@
       },
       "kernelsu": {
         "url": "https://raw.githubusercontent.com/veronoicc/Root-My-Galaxy-Payloads/hiyk2-g990b/kernelsu/r9q-G990BXXSHIYK2-kko-32767-uapi7.ko",
-        "size": 577400,
-        "sha256": "a4c88918f48571b78c81fbcf5698463e4560689fa4882f14fa7fd01be0ee4642",
+        "size": 578240,
+        "sha256": "431cd351580b4bde61c90630b1a74fe90d341cd4054e7ed051c38f7df5ae585e",
         "version": "3.3.2"
       }
     }
