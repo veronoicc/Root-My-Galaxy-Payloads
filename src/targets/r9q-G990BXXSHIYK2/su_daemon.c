@@ -28,6 +28,7 @@
 #define SH_PATH "/system/bin/sh"
 #define S25U_KSUD_PATH "/data/local/tmp/ksud-s25u-kdp"
 #define LOGCAT_PATH "/system/bin/logcat"
+#define HIYK2_KSU_INSMOD 1
 
 static uid_t allowed_client_uid = 2000;
 
@@ -464,6 +465,26 @@ static int run_s25u_late_load(struct su_request *request, int conn) {
               strerror(errno));
       _exit(10);
     }
+#if defined(HIYK2_KSU_INSMOD) && HIYK2_KSU_INSMOD
+    pid_t loader = fork();
+    if (loader < 0) {
+      dprintf(STDERR_FILENO, "late-load: fork: %s\n", strerror(errno));
+      _exit(12);
+    }
+    if (loader == 0) {
+      execl("/system/bin/insmod", "insmod", S25U_KSUD_PATH,
+            "nokprobe=1", "allow_shell=1", "dpolicy_inject=1",
+            (char *)NULL);
+      dprintf(STDERR_FILENO, "late-load: exec insmod: %s\n", strerror(errno));
+      _exit(12);
+    }
+    int loader_status = wait_status(loader);
+    if (loader_status != 0) {
+      int verified = verify_kernelsu_control();
+      _exit(verified == 0 ? 0 : loader_status);
+    }
+    _exit(verify_kernelsu_control());
+#else
     if (mount(S25U_KSUD_PATH, LOGCAT_PATH, NULL, MS_BIND, NULL) != 0) {
       dprintf(STDERR_FILENO, "late-load: bind mount: %s\n", strerror(errno));
       _exit(11);
@@ -486,6 +507,7 @@ static int run_s25u_late_load(struct su_request *request, int conn) {
       _exit(loader_status);
     }
     _exit(verify_kernelsu_control());
+#endif
   }
   close_request_fds(request);
   return wait_status(pid);
