@@ -809,7 +809,7 @@ extern long readiness_pselect_asm(int nfds, fd_set *readfds,
 
 #define READINESS_PTE_MB_DEFAULT 2048
 #define READINESS_PTE_MB_MAX 16384
-#define READINESS_LOCK_HEADSTART_USEC 100
+#define READINESS_LOCK_HEADSTART_USEC 5000
 
 struct readiness_cow_ctx {
   void *region;

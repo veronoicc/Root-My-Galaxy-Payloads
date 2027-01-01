@@ -1328,7 +1328,7 @@
       "exploit": {
         "url": "https://raw.githubusercontent.com/veronoicc/Root-My-Galaxy-Payloads/hiyk2-g990b/artifacts/r9q-G990BXXSHIYK2/cve-2026-43499-app.so",
         "size": 135336,
-        "sha256": "1dae419c7c9e939e2c2e8a1ff1b7439dc59bd7f8a9f7ee558f02d90ef291a54b"
+        "sha256": "a198f75f6f554088def2e2b32a70986cf0b1fccde84dc84e55cbc4bac847fdbc"
       },
       "kernelsu": {
         "url": "https://raw.githubusercontent.com/veronoicc/Root-My-Galaxy-Payloads/hiyk2-g990b/kernelsu/r9q-G990BXXSHIYK2-kko.ko",
