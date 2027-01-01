@@ -1331,10 +1331,10 @@
         "sha256": "a198f75f6f554088def2e2b32a70986cf0b1fccde84dc84e55cbc4bac847fdbc"
       },
       "kernelsu": {
-        "url": "https://raw.githubusercontent.com/veronoicc/Root-My-Galaxy-Payloads/hiyk2-g990b/kernelsu/r9q-G990BXXSHIYK2-kko-32687-uapi5.ko",
-        "size": 563416,
-        "sha256": "f44094ce90ac49baa2ab9a435bc4cc98afffb47696621a6195b7554bbab2c226",
-        "version": "3.2.5"
+        "url": "https://raw.githubusercontent.com/veronoicc/Root-My-Galaxy-Payloads/hiyk2-g990b/kernelsu/r9q-G990BXXSHIYK2-kko-32767-uapi7.ko",
+        "size": 537928,
+        "sha256": "eff2d225826017c11f92e666b16dcad31dc495f735f7aff3c80f0ba37d64548b",
+        "version": "3.3.2"
       }
     }
   ]
