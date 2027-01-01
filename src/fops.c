@@ -57,10 +57,17 @@ static int audit_fake_fops_table(int fd) {
   } expected[] = {
     {FOPS_OWNER_OFF, 0},
     {FOPS_LLSEEK_OFF, data_addr(ASHMEM_MISC_FOPS)},
+#ifdef CONFIGFS_READ_FILE_CFI
+    {FOPS_READ_OFF, text_addr(CONFIGFS_READ_FILE_CFI)},
+    {FOPS_WRITE_OFF, text_addr(CONFIGFS_WRITE_BIN_FILE_CFI)},
+    {FOPS_READ_ITER_OFF, 0},
+    {FOPS_WRITE_ITER_OFF, 0},
+#else
     {FOPS_READ_OFF, 0},
     {FOPS_WRITE_OFF, 0},
     {FOPS_READ_ITER_OFF, text_addr(CONFIGFS_READ_ITER)},
     {FOPS_WRITE_ITER_OFF, text_addr(CONFIGFS_BIN_WRITE_ITER)},
+#endif
     {FOPS_IOCTL_OFF, text_addr(ASHMEM_IOCTL)},
     {FOPS_COMPAT_IOCTL_OFF, text_addr(ASHMEM_COMPAT_IOCTL)},
     {FOPS_MMAP_OFF, text_addr(ASHMEM_MMAP)},

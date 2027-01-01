@@ -1327,8 +1327,8 @@
       "kernelVersions": ["5.4.289-qgki-32192773-abG990BXXSHIYK2"],
       "exploit": {
         "url": "https://raw.githubusercontent.com/veronoicc/Root-My-Galaxy-Payloads/hiyk2-g990b/artifacts/r9q-G990BXXSHIYK2/cve-2026-43499-app.so",
-        "size": 133968,
-        "sha256": "da21a5b0ac03dd8de6f55776d50960c47cce912ae9586b54cac8b355352ae995"
+        "size": 133064,
+        "sha256": "c174c35c1155fdeb9017fc356031c8a9a4417cc45b6c14b5b639d4e4b9c28262"
       },
       "kernelsu": {
         "url": "https://raw.githubusercontent.com/veronoicc/Root-My-Galaxy-Payloads/hiyk2-g990b/kernelsu/ksud-generic-kdp",

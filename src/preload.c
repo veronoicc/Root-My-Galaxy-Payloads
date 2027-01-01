@@ -124,6 +124,16 @@ __attribute__((constructor)) static void load(void) {
   }
   started = 1;
   set_unbuffer();
+#if defined(CONTROLLED_RECLAIM_DEFAULT) && CONTROLLED_RECLAIM_DEFAULT
+  if (!getenv("CONTROLLED_RECLAIM")) {
+    setenv("CONTROLLED_RECLAIM", "1", 1);
+  }
+#endif
+#if defined(SLIDE_TRACEFS_ONLY) && SLIDE_TRACEFS_ONLY
+  if (!getenv("SLIDE_SOURCE")) {
+    setenv("SLIDE_SOURCE", "tracefs", 1);
+  }
+#endif
   wait_for_boot_quiet_window();
 
   int max_attempts = env_int(
