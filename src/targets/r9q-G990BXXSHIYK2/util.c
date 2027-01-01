@@ -52,6 +52,24 @@ unsigned long controlled_mm_slab_count(void) {
   return read_mm_slabinfo(&info) ? info.num_slabs : 0;
 }
 
+long kmalloc_1k_free_objects(void) {
+  FILE *fp = fopen("/proc/slabinfo", "re");
+  if (!fp)
+    return -1;
+  char line[512];
+  long free_objects = -1;
+  while (fgets(line, sizeof(line), fp)) {
+    if (strncmp(line, "kmalloc-1k ", 11) != 0)
+      continue;
+    unsigned long active = 0, total = 0;
+    if (sscanf(line, "kmalloc-1k %lu %lu", &active, &total) == 2)
+      free_objects = (long)total - (long)active;
+    break;
+  }
+  fclose(fp);
+  return free_objects;
+}
+
 #if defined(APP_PAYLOAD) && APP_PAYLOAD && \
     defined(SLIDE_P0_OFFSET_CANDIDATES)
 static const uintptr_t slide_bank_offsets[] = {

