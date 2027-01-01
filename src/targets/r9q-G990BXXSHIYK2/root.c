@@ -359,6 +359,12 @@ int install_android_root(int fd) {
   }
 #endif
 #if defined(APP_PAYLOAD) && APP_PAYLOAD
+#if defined(APP_ROOT_REF_HOLDER_REQUIRED) && \
+    !APP_ROOT_REF_HOLDER_REQUIRED
+  if (installed) {
+    pr_info("root reference holder not required by target route\n");
+  }
+#else
   if (installed) {
     int holder_ready = 0;
     for (int attempt = 0; attempt < 200; attempt++) {
@@ -375,6 +381,7 @@ int install_android_root(int fd) {
       return 0;
     }
   }
+#endif
 #endif
   return installed;
 }
