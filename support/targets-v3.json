@@ -1331,9 +1331,9 @@
         "sha256": "a198f75f6f554088def2e2b32a70986cf0b1fccde84dc84e55cbc4bac847fdbc"
       },
       "kernelsu": {
-        "url": "https://raw.githubusercontent.com/veronoicc/Root-My-Galaxy-Payloads/hiyk2-g990b/kernelsu/r9q-G990BXXSHIYK2-kko.ko",
+        "url": "https://raw.githubusercontent.com/veronoicc/Root-My-Galaxy-Payloads/hiyk2-g990b/kernelsu/r9q-G990BXXSHIYK2-kko-32687.ko",
         "size": 562904,
-        "sha256": "174a705bbb0ec617460bd062474830c2e75d7a9d0d15c0432f4565e9bed8a95b",
+        "sha256": "a55f55b69759b932554e2aa11ba6f7303aaca56b3d4732ee4e2fb4f9480fd64d",
         "version": "3.2.5"
       }
     }
