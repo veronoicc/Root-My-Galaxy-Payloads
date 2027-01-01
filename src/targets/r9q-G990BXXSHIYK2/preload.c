@@ -40,6 +40,13 @@ void app_publish_p0_dirty(void) {
   atomic_store(&app_p0_state->dirty, 1);
 }
 
+void app_publish_slide_ready(void) {
+  if (!app_p0_state) {
+    return;
+  }
+  atomic_store(&app_p0_state->ready, 1);
+}
+
 #endif
 
 static int env_int(const char *name, int fallback, int min, int max) {

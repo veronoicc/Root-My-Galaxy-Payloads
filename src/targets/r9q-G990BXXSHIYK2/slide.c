@@ -130,6 +130,9 @@ static int slide_tracefs_leak_kernel_base(void) {
   kaslr_base = KIMAGE_TEXT_BASE + candidate;
   kaslr_slide = candidate;
   kaslr_done = 1;
+#if defined(APP_PAYLOAD) && APP_PAYLOAD && defined(SLIDE_P0_OFFSET_CANDIDATES)
+  app_publish_slide_ready();
+#endif
   pr_success("slide-kaslr-ok source=tracefs pid=%d base=%016llx "
              "slide=%016llx p0_offset=%08zx\n",
              getpid(), (unsigned long long)kaslr_base,
@@ -152,6 +155,9 @@ int slide_leak_kernel_base(void) {
     kaslr_base = KIMAGE_TEXT_BASE + slide_p0_offset;
     kaslr_slide = slide_p0_offset;
     kaslr_done = 1;
+#if defined(APP_PAYLOAD) && APP_PAYLOAD && defined(SLIDE_P0_OFFSET_CANDIDATES)
+    app_publish_slide_ready();
+#endif
     pr_success("slide-kaslr-ok source=forced pid=%d base=%016llx "
                "slide=%016llx p0_offset=%08zx\n",
                getpid(), (unsigned long long)kaslr_base,
