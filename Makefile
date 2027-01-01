@@ -158,7 +158,27 @@ $(UHEXEC_BLOB): $(UHEXEC_BIN) | $(OUTDIR)
 	printf '.section .rodata\n.global cve98260_uhexec_start\ncve98260_uhexec_start:\n.incbin "%s"\n.global cve98260_uhexec_end\ncve98260_uhexec_end:\n' "$<" > $@
 endif
 
-TARGET_DEPS := $(wildcard src/targets/$(TARGET)/*.h)
+ifeq ($(TARGET),r9q-G990BXXSHIYK2)
+# HIYK2 is a 5.4 kernel: its configfs callbacks and controlled reclaim path
+# use the verified target-specific 5.4 exploit sources.
+TARGET_INCLUDE_FIRST := -Isrc/targets/$(TARGET)
+TARGET_CFLAGS += -Isrc/targets/$(TARGET)
+APP_PRELOAD_SRCS := \
+  src/targets/$(TARGET)/main.c \
+  src/targets/$(TARGET)/util.c \
+  src/targets/$(TARGET)/slide.c \
+  src/targets/$(TARGET)/fops.c \
+  src/targets/$(TARGET)/pipe.c \
+  src/targets/$(TARGET)/root.c \
+  src/targets/$(TARGET)/preload.c \
+  src/targets/$(TARGET)/overlay_asm.S
+PRELOAD_SRCS := $(APP_PRELOAD_SRCS)
+ROOT_HELPER_SRC := src/targets/$(TARGET)/su_daemon.c
+APP_RELEASE_OPT := -O2
+APP_RELEASE_LINK_FLAGS := -Wl,--gc-sections -Wl,--icf=all -s
+endif
+
+TARGET_DEPS := $(wildcard src/targets/$(TARGET)/*.h src/targets/$(TARGET)/kernelsnitch/*.h)
 
 COMMON_CFLAGS := \
   -O2 -g0 -Wall -Wextra \
